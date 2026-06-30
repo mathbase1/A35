@@ -1,0 +1,1369 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>A35 [Internal Bank Code] – Generate sequences (term-to-term &amp; position-to-term rules; patterns/diagrams; recursive/suffix notation)</title>
+<style>
+:root{
+  --ink:#0f172a;
+  --muted:#64748b;
+  --blue:#2563eb;
+  --bg:#f8fafc;
+  --panel:#ffffff;
+  --border:#dbe2ea;
+  --good:#15803d;
+  --bad:#b91c1c;
+  --partial:#b45309;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--border);z-index:10}
+.header-inner{max-width:1180px;margin:0 auto;padding:14px 18px}
+.header-inner h1{margin:0 0 4px;font-size:1.35rem}
+.header-inner p{margin:0;color:var(--muted)}
+main{max-width:1180px;margin:18px auto 48px;padding:0 18px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:0 1px 0 rgba(15,23,42,.03)}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.toolbar label{font-weight:700}
+.toolbar select,.toolbar button{font:inherit}
+.toolbar select{padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--ink)}
+.toolbar .counter{margin-left:auto;color:var(--muted);font-weight:700}
+button{border:1px solid var(--border);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:700}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.secondary{background:#eef2ff;border-color:#c7d2fe;color:#1e3a8a}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:hover:not(:disabled){filter:brightness(.98)}
+
+#questionHost{display:grid;gap:14px}
+.question-head{padding-bottom:6px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.question-head h2{margin:0 0 6px;font-size:1.25rem}
+.badge{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:#eef2ff;border:1px solid #c7d2fe;color:#1e3a8a;font-size:.88rem;font-weight:800}
+.variant-note{color:var(--muted);font-size:.92rem;margin-top:4px}
+
+.section-card{border:1px solid var(--border);border-radius:16px;padding:14px;background:#fcfdff}
+.section-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.section-label{font-weight:900;color:#1e3a8a}
+.section-total{font-weight:900;color:#15803d}
+.section-intro{display:grid;gap:8px;margin:6px 0 10px}
+.section-intro .prompt-line{margin:0}
+.prompt-line{margin:6px 0}
+.exam-sequence,.exam-rule,.exam-context{font-size:1.18rem;padding:10px 12px;background:#fff;border:1px solid var(--border);border-radius:12px;font-weight:850}
+.exam-rule{display:inline-block;min-width:190px;text-align:center}
+.exam-context{font-weight:650}
+math.inline-math{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.06em;vertical-align:middle}
+.exam-rule math.inline-math{font-size:1.14em}
+.choice-row math.inline-math,.answer-row label math.inline-math,.prompt-line math.inline-math,.note-body math.inline-math{font-size:1em}
+
+.subtask-card{border-top:1px dashed var(--border);padding-top:12px;margin-top:12px}
+.subtask-card:first-of-type{border-top:none;padding-top:0;margin-top:0}
+.subtask-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.subtask-label{font-weight:900;color:#0f172a}
+.subtask-marks{font-weight:900;color:#15803d}
+.subtask-prompt .prompt-line{margin:6px 0}
+
+.diagram-strip{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px}
+.diagram-card{border:1px solid var(--border);border-radius:12px;background:#f8fafc;padding:8px;min-width:142px;text-align:center}
+.diagram-title{font-weight:900;margin-bottom:6px;color:#334155}
+.diagram-svg{display:block;margin:0 auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px}
+.diagram-caption{font-size:.82rem;color:var(--muted);margin-top:4px}
+
+.answer-area{margin-top:10px;display:grid;gap:10px}
+.answer-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.answer-row label{font-weight:800;min-width:220px}
+.answer-input{width:300px;max-width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:12px;font:inherit;background:#fff;color:var(--ink)}
+.answer-hint{color:var(--muted);font-size:.92rem}
+.choice-group{display:grid;gap:8px;margin-top:4px}
+.choice-row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:#fff;cursor:pointer}
+.choice-row input{margin-top:5px}
+.answer-input:disabled{background:#f1f5f9;color:#64748b;cursor:not-allowed}
+.choice-row.disabled{opacity:.75;cursor:not-allowed}
+.choice-row input:disabled{cursor:not-allowed}
+
+.part-feedback{min-height:1.2em;font-weight:700}
+.part-feedback.good{color:var(--good)}
+.part-feedback.bad{color:var(--bad)}
+.part-feedback.partial{color:var(--partial)}
+.field-ok{border-color:#16a34a !important;box-shadow:0 0 0 2px rgba(22,163,74,.15)}
+.field-bad{border-color:#dc2626 !important;box-shadow:0 0 0 2px rgba(220,38,38,.12)}
+.choice-box-ok{outline:2px solid rgba(22,163,74,.35);border-radius:12px}
+.choice-box-bad{outline:2px solid rgba(220,38,38,.28);border-radius:12px}
+
+#resultPanel p{margin:6px 0}
+.result-strong{font-weight:800}
+.muted{color:var(--muted)}
+#notesBox{display:grid;gap:12px;margin-top:16px}
+details.note-panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+details.note-panel summary{cursor:pointer;padding:12px 14px;font-weight:800;background:#f8fbff}
+.note-body{padding:12px 14px}
+.note-body p{margin:8px 0}
+#errorBox{display:none;margin-top:16px;background:#fef2f2;border:1px solid #fecaca;border-radius:16px;padding:14px 16px;color:#991b1b}
+#errorBox pre{white-space:pre-wrap;word-break:break-word;margin:10px 0 0;font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (max-width:760px){
+  .toolbar .counter{width:100%;margin-left:0}
+  .answer-row label{min-width:120px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1 id="title"></h1>
+    <p id="subtitle"></p>
+  </div>
+</header>
+<main>
+  <noscript>
+    <div id="errorBox" style="display:block">
+      <strong>This page needs JavaScript enabled.</strong>
+      <p>Please open the HTML file in a normal browser with JavaScript turned on.</p>
+    </div>
+  </noscript>
+
+  <div class="toolbar panel">
+    <label for="markSel">Mark band</label>
+    <select id="markSel"></select>
+
+    <label for="qSel">Question</label>
+    <select id="qSel"></select>
+
+    <label for="viewSel">View</label>
+    <select id="viewSel">
+      <option value="full">Full bank</option>
+      <option value="selected">Selected quiz</option>
+    </select>
+
+    <label for="profileSel">Quiz profile</label>
+    <select id="profileSel">
+      <option value="easy">Easy Foundation</option>
+      <option value="standard" selected>Standard Foundation</option>
+      <option value="upper">Upper Foundation</option>
+      <option value="mixed">Mixed A35 coverage</option>
+    </select>
+
+    <label for="modeSel">Mode</label>
+    <select id="modeSel">
+      <option value="practice">Practice mode</option>
+      <option value="assessment">Assessment mode</option>
+    </select>
+
+    <button id="prevBtn" aria-label="Previous question">← Prev</button>
+    <button id="nextBtn" aria-label="Next question">Next →</button>
+    <button id="randomBtn" class="secondary">Random</button>
+    <button id="regenAllBtn" class="secondary">Regenerate all</button>
+    <button id="selectedQuizBtn" class="secondary">Generate selected quiz</button>
+    <button id="clearAnswersBtn">Clear answers</button>
+    <button id="checkBtn" class="primary">Check answers</button>
+    <button id="revealBtn">Reveal answers</button>
+
+    <div class="counter" id="counter"></div>
+  </div>
+
+  <div id="questionHost" class="panel"><p class="muted">Loading A35 sequence-generation bank…</p></div>
+  <div id="resultPanel" class="panel"><p class="muted">Enter answers, then use Check answers.</p></div>
+  <div id="notesBox"></div>
+  <div id="errorBox"></div>
+</main>
+
+<script>
+window.addEventListener("error", function(ev){
+  const box = document.getElementById("errorBox");
+  if(!box) return;
+  box.style.display = "block";
+  box.innerHTML = "<strong>The page hit a JavaScript error.</strong><p>If something fails, this error message will help:</p><pre>" + String(ev.message || ev.error || "Unknown error") + "</pre>";
+});
+</script>
+
+<script>
+(() => {
+"use strict";
+
+const META = {
+  title: "A35 [Internal Bank Code] – Generate sequences (term-to-term & position-to-term rules; patterns/diagrams; recursive/suffix notation)",
+  subtitle: "Foundation sequence-generation practice • AQA / Pearson Edexcel / Eduqas-WJEC aligned",
+  teacherNotes: [
+    "A35 is an internal resource code, not an exam-board specification reference.",
+    "This bank is aligned to the safest shared Foundation lane for generating terms from term-to-term rules, position-to-term rules, displayed patterns/diagrams and simple defined recurrence rules.",
+    "This A35 bank is deliberately narrowed to generation from given rules or displayed patterns. Separate companion banks handle named sequence families and non-linear sequence-family work.",
+    "Included surfaces: ordinary add/subtract term-to-term rules, linear position-to-term rules, dot/counter/tile pattern counts, simple pattern-number rules and simple add/subtract recurrence notation with a defined first term.",
+    "Excluded surfaces: ratio/multiply/divide sequence-family work, named sequence-family recognition, non-linear position-to-term rules, deriving sequence rules, proving formulae, sigma notation, formal recurrence solving and any student drawing input.",
+    "Formulae in student-facing rules and MCQ options are rendered with MathML subscripts rather than plain text shorthand.",
+    "The higher-mark items are online multi-part sequence-generation items, with one captured response per mark. They are not teacher-marked extended-response questions."
+  ],
+  fullBankRule: [
+    "This page is a full practice bank / selectable generated pool, not one fixed quiz paper.",
+    "Do not treat all generated template slots as one generated paper for repeat-cap purposes.",
+    "The Full bank view exposes all generated template slots. The Selected quiz view creates one clean 10-question quiz list for live quiz use.",
+    "Selected quiz generation is controlled by a visible profile: Easy Foundation, Standard Foundation, Upper Foundation, or Mixed A35 coverage.",
+    "Selected quiz profiles only manage A35 content: add/subtract term-to-term generation, position-to-term generation, diagrams/patterns and simple recurrence/suffix notation."
+  ],
+  rngNotes: [
+    "Every template generates fresh numerical variants in JavaScript. The Random button regenerates the current slot; Regenerate all refreshes all full-bank slots.",
+    "Assessment mode freezes all generated variants, freezes the chosen view, selected quiz and profile, and disables all regeneration controls.",
+    "Use integer first terms, integer common differences and integer generated terms throughout. Reject or avoid any generated item that creates a non-integer required answer.",
+    "Keep add/subtract differences Foundation-safe, usually between 2 and 9 in magnitude, with both positive and negative examples across a generated selection.",
+    "For position-to-term rules, use simple linear rules with small integer coefficients and constants. The assessed skill is substituting positions to generate terms, not deriving the rule from a sequence.",
+    "For recurrence notation, use only simple add/subtract rules with a clearly defined first term. Avoid ambiguous starting-index conventions.",
+    "For diagram/pattern items, show enough early patterns for the growth rule to be visible, and ask only for numeric counts or a single unambiguous linear rule choice. If the unit is tiles, draw square tiles.",
+    "Selected quiz generation applies profile-specific caps and coverage requirements within A35 only. It must not pull in companion-bank sequence-family content."
+  ],
+  dynamicValidationNotes: [
+    "Every generated question must have one unique intended answer for every captured field.",
+    "Number and integer fields are exact for this bank; no graph-reading or rounding tolerance is needed.",
+    "MCQs must have exactly one mathematically correct option. Generated distractors must be visually unique and mathematically different from the answer.",
+    "For recurrence rules, the notation must include enough starting information to generate the requested terms.",
+    "For diagram/pattern tasks, the visual pattern and generated answer key must match the same linear rule. Dots/counters should be circular and tiles should be square.",
+    "Reveal answers must create a permanent no-future-score state for that generated question, even if Clear answers is used afterwards.",
+    "Practice mode may keep best-score tracking after repeated checks. Assessment mode must use single-submit scoring with no best-score improvement after submission."
+  ],
+  toolNotes: [
+    "The toolbar, dropdown selectors, full-bank/selected-quiz view, quiz profile selector, practice mode, assessment mode, random generation, check answers, clear answers and reveal answers are retained for online delivery.",
+    "There is no separate interactive sequence tool above the question. The rule, sequence or diagram is embedded inside the GCSE-style question stem.",
+    "No compulsory notation-note panel is shown. Formulae are displayed directly using MathML in the relevant question stems.",
+    "Answer fields sit directly under each subquestion.",
+    "Practice mode allows repeated checking and keeps the best practice score for each generated question.",
+    "Assessment mode gives one submit per generated question, stores only the submitted score, locks the inputs after submit, freezes the generated variants, selected quiz and profile, and hides field-by-field correctness until answers are revealed.",
+    "Clearing answers after reveal hides the displayed answers only; it must not remove score-locking or allow future score gain."
+  ]
+};
+
+function byId(id){ return document.getElementById(id); }
+function escapeHtml(s){
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\"/g,"&quot;");
+}
+function randInt(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
+function choice(arr){ return arr[randInt(0, arr.length - 1)]; }
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1; i>0; i--){
+    const j = randInt(0, i);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function fmtInt(n){ return String(n).replace("-", "−"); }
+
+function mn(n){ return `<mn>${escapeHtml(String(n).replace("-","−"))}</mn>`; }
+function mi(x){ return `<mi>${escapeHtml(x)}</mi>`; }
+function mo(x){ return `<mo>${escapeHtml(String(x).replace("-","−"))}</mo>`; }
+function mrow(html){ return `<mrow>${html}</mrow>`; }
+function msub(base, sub){ return `<msub>${base}${mrow(sub)}</msub>`; }
+function mathWrap(html, label="formula"){
+  return `<math class="inline-math" xmlns="http://www.w3.org/1998/Math/MathML" aria-label="${escapeHtml(label)}">${mrow(html)}</math>`;
+}
+function termSymbol(sub){ return msub(mi("u"), typeof sub === "number" ? mn(sub) : sub); }
+function patternSymbol(sub){ return msub(mi("P"), typeof sub === "number" ? mn(sub) : sub); }
+function inlineMath(html, label="formula"){ return { type:"html", html: mathWrap(html, label) }; }
+function mathText(html){ return { type:"html", html }; }
+function lineHtml(...parts){
+  return { kind:"html-line", html: parts.map(p => typeof p === "string" ? escapeHtml(p) : p.html).join("") };
+}
+function ruleLine(html){ return { kind:"rule", html }; }
+function seqLine(values, label=""){ return { kind:"sequence", values, label }; }
+function contextLine(text){ return { kind:"context", text }; }
+function diagramLine(spec){ return { kind:"diagram", spec }; }
+function signedTerm(coefficient, variableHtml){
+  const abs = Math.abs(coefficient);
+  if(abs === 0) return "";
+  const coeffHtml = abs === 1 ? "" : mn(abs);
+  return coeffHtml + variableHtml;
+}
+function linearRightSide(d, c, variableHtml=mi("n")){
+  let html = "";
+  if(d === 0) html = mn(c);
+  else html = (d < 0 ? mo("−") : "") + signedTerm(d, variableHtml);
+  if(c !== 0){
+    html += c > 0 ? mo("+") + mn(c) : mo("−") + mn(Math.abs(c));
+  }
+  return html;
+}
+function linearText(d, c){
+  let first = "";
+  if(d === 1) first = "n";
+  else if(d === -1) first = "−n";
+  else first = fmtInt(d) + "n";
+  if(c === 0) return first;
+  if(c > 0) return first + " + " + c;
+  return first + " − " + Math.abs(c);
+}
+function sequenceRuleMath(d, c){
+  return mathWrap(termSymbol(mi("n")) + mo("=") + linearRightSide(d,c), "position to term rule");
+}
+function patternRuleMath(coeff, constant){
+  return mathWrap(patternSymbol(mi("n")) + mo("=") + linearRightSide(coeff, constant), "pattern rule");
+}
+function recurrenceMath(start, d){
+  const startPart = termSymbol(1) + mo("=") + mn(start);
+  const right = termSymbol(mi("n")) + (d >= 0 ? mo("+") + mn(d) : mo("−") + mn(Math.abs(d)));
+  const next = termSymbol(mrow(mi("n") + mo("+") + mn(1)));
+  return mathWrap(startPart + mo(",") + `<mspace width="0.45em"></mspace>` + next + mo("=") + right, "recursive add subtract rule");
+}
+function termRequestHtml(termNo){ return inlineMath(termSymbol(termNo), "term symbol"); }
+function patternRequestHtml(patternNo){ return inlineMath(patternSymbol(patternNo), "pattern symbol"); }
+function renderInlineThing(value){
+  if(value && typeof value === "object" && value.type === "html") return value.html;
+  if(value && typeof value === "object" && value.html) return value.html;
+  return escapeHtml(String(value ?? ""));
+}
+function renderPromptLine(line){
+  if(typeof line === "string") return `<div class="prompt-line">${escapeHtml(line)}</div>`;
+  if(!line || typeof line !== "object") return "";
+  if(line.kind === "html-line") return `<div class="prompt-line">${line.html}</div>`;
+  if(line.kind === "sequence"){
+    const prefix = line.label ? `<span>${escapeHtml(line.label)}: </span>` : "";
+    return `<div class="exam-sequence">${prefix}${line.values.map(v=>escapeHtml(String(v).replace("-","−"))).join(", ")}</div>`;
+  }
+  if(line.kind === "rule") return `<div class="exam-rule">${line.html}</div>`;
+  if(line.kind === "context") return `<div class="exam-context">${escapeHtml(line.text)}</div>`;
+  if(line.kind === "diagram") return renderDiagram(line.spec);
+  return "";
+}
+function renderPromptLines(lines){ return (lines || []).map(renderPromptLine).join(""); }
+
+function q(slotKey, key, sections, meta={}){
+  return Object.assign({
+    id: slotKey,
+    key,
+    sections,
+    marksTotal: sections.reduce((s,sec)=>s+sec.items.reduce((t,it)=>t+it.marks,0),0)
+  }, meta);
+}
+function section(label, intro, items){ return { label, intro:intro||[], items:items||[] }; }
+function item(label, marks, promptLines, field){ return { label, marks, promptLines:Array.isArray(promptLines)?promptLines:[promptLines], field }; }
+function nField(label, value, display=null){ return { kind:"number", label, value, display: display==null?fmtInt(value):display }; }
+function iField(label, value, display=null){ return { kind:"integer", label, value, display: display==null?fmtInt(value):display }; }
+function cField(label, options, answerIndex){ return { kind:"choice", label, options, answerIndex, display: options[answerIndex] }; }
+function makeKey(slotKey){ return slotKey + "-v" + (++VARIANT_SERIAL) + "-" + randInt(10000,99999); }
+
+function arithmeticTerms(a, d, count){ return Array.from({length:count}, (_,i)=>a+i*d); }
+function chooseArithmeticStart(d, count, minVal=-30, maxVal=90){
+  for(let tries=0; tries<300; tries++){
+    const a = randInt(minVal, maxVal);
+    const vals = arithmeticTerms(a, d, count);
+    if(vals.every(v => v >= minVal && v <= maxVal)) return a;
+  }
+  return d >= 0 ? minVal : maxVal;
+}
+function signedD(allowPositive=true, allowNegative=true){
+  const mag = randInt(2,9);
+  if(allowPositive && allowNegative) return Math.random() < 0.5 ? mag : -mag;
+  return allowNegative ? -mag : mag;
+}
+function patternSpec(coeff=null, constant=null, unit=null){
+  return { coeff: coeff ?? randInt(2,5), constant: constant ?? randInt(0,4), unit: unit ?? choice(["dots","tiles","counters"]) };
+}
+function patternValue(spec, n){ return spec.coeff * n + spec.constant; }
+function svgForPattern(spec, n){
+  const coeff = spec.coeff;
+  const constant = spec.constant;
+  const rows = Math.max(coeff, constant, 1);
+  const colGap = spec.unit === "tiles" ? 16 : 14;
+  const rowGap = spec.unit === "tiles" ? 14 : 12;
+  const margin = 10;
+  const fixedCols = constant > 0 ? 1 : 0;
+  const width = margin*2 + (fixedCols + n) * colGap + 10;
+  const height = margin*2 + rows * rowGap + 6;
+  let shapes = "";
+  function drawShape(x,y){
+    if(spec.unit === "tiles") shapes += `<rect x="${x-5}" y="${y-5}" width="10" height="10" rx="1.6" />`;
+    else if(spec.unit === "counters") shapes += `<circle cx="${x}" cy="${y}" r="5" />`;
+    else shapes += `<circle cx="${x}" cy="${y}" r="4.2" />`;
+  }
+  const fixedX = margin + 6;
+  for(let i=0; i<constant; i++) drawShape(fixedX, margin + 6 + i * rowGap);
+  for(let col=0; col<n; col++){
+    const x = margin + 6 + (fixedCols + col) * colGap;
+    for(let r=0; r<coeff; r++) drawShape(x, margin + 6 + r * rowGap);
+  }
+  const shapeLabel = spec.unit === "tiles" ? "square tiles" : spec.unit;
+  return `<svg class="diagram-svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Pattern ${n} made from ${shapeLabel}"><g fill="#0f172a">${shapes}</g></svg>`;
+}
+function renderDiagram(spec){
+  return `<div class="diagram-strip">${[1,2,3].map(n => `
+    <div class="diagram-card">
+      <div class="diagram-title">Pattern ${n}</div>
+      ${svgForPattern(spec,n)}
+      <div class="diagram-caption">${escapeHtml(spec.unit)}</div>
+    </div>`).join("")}</div>`;
+}
+function visibleOptionKey(value){
+  if(typeof value === "object" && value) return String(value.key ?? value.html ?? "").replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim();
+  return String(value ?? "").replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim();
+}
+function option(key, html){ return { key, html }; }
+function makeChoiceField(label, correctOption, distractorOptions){
+  const opts = [];
+  const seen = new Set();
+  function add(opt){
+    const key = visibleOptionKey(opt);
+    if(!key || seen.has(key)) return;
+    seen.add(key);
+    opts.push(typeof opt === "object" ? opt : { key, html: escapeHtml(String(opt)) });
+  }
+  add(correctOption);
+  distractorOptions.forEach(add);
+  if(opts.length < 4) throw new Error("Not enough visually unique MCQ options");
+  const selected = shuffle(opts.slice(0,4));
+  const correctKey = visibleOptionKey(correctOption);
+  const answerIndex = selected.findIndex(o => visibleOptionKey(o) === correctKey);
+  if(answerIndex < 0) throw new Error("Correct MCQ option lost");
+  return cField(label, selected, answerIndex);
+}
+function ruleChoiceField(coeff, constant){
+  const variants = [
+    [coeff, constant],
+    [coeff, constant + 1],
+    [coeff + 1, constant],
+    [Math.max(1, coeff - 1), constant],
+    [coeff, constant === 0 ? 2 : -constant],
+    [coeff + 2, constant - 1]
+  ];
+  const correct = option(`P=${coeff}n+${constant}`, patternRuleMath(coeff, constant));
+  const distractors = variants.slice(1).map(([d,c]) => option(`P=${d}n+${c}`, patternRuleMath(d,c)));
+  return makeChoiceField("Choose one", correct, distractors);
+}
+
+let VARIANT_SERIAL = 0;
+
+const TEMPLATES = {
+  "1M1": { mark:"1", features:{termToTerm:1, arithmetic:1, addSubtract:1}, generate(){
+    const d = signedD(true,true);
+    const a = chooseArithmeticStart(d,5,-20,60);
+    return q("1M1", makeKey("1M1"), [section("", ["Here are the first four terms of a sequence.", seqLine(arithmeticTerms(a,d,4).concat(["…"]))], [
+      item("",1,`The term-to-term rule is to ${d>0?`add ${d}`:`subtract ${Math.abs(d)}`}. Write down the next term.`, nField("Next term", a+4*d))
+    ])], {signature:`1M1:${d}:${a}`});
+  }},
+  "1M2": { mark:"1", features:{termToTerm:1, arithmetic:1, addSubtract:1}, generate(){
+    const d = signedD(true,true);
+    const a = chooseArithmeticStart(d,4,-20,60);
+    return q("1M2", makeKey("1M2"), [section("", [contextLine(`A sequence starts with ${fmtInt(a)}. The term-to-term rule is to ${d>0?`add ${d}`:`subtract ${Math.abs(d)}`} each time.`)], [
+      item("",1,"Find the 4th term.", nField("4th term", a+3*d))
+    ])], {signature:`1M2:${d}:${a}`});
+  }},
+  "1M3": { mark:"1", features:{positionToTerm:1, suffix:1}, generate(){
+    const d = randInt(2,8), c = randInt(-8,8), n = randInt(4,12);
+    return q("1M3", makeKey("1M3"), [section("", ["The position-to-term rule for a sequence is", ruleLine(sequenceRuleMath(d,c))], [
+      item("",1,lineHtml("Find ", termRequestHtml(n), "."), nField(termRequestHtml(n), d*n+c))
+    ])], {signature:`1M3:${d}:${c}:${n}`});
+  }},
+  "1M4": { mark:"1", features:{diagram:1, pattern:1, positionToTerm:1}, generate(){
+    const spec = patternSpec(randInt(2,4), randInt(0,3));
+    return q("1M4", makeKey("1M4"), [section("", ["The first three patterns in a sequence are shown.", diagramLine(spec)], [
+      item("",1,`How many ${spec.unit} are in Pattern 4?`, nField("Pattern 4", patternValue(spec,4)))
+    ])], {signature:`1M4:${spec.coeff}:${spec.constant}:${spec.unit}`});
+  }},
+  "1M5": { mark:"1", features:{termToTerm:1, recursive:1, suffix:1, arithmetic:1}, generate(){
+    const d = signedD(true,true), a = chooseArithmeticStart(d,3,-20,50);
+    return q("1M5", makeKey("1M5"), [section("", ["A sequence is given by", ruleLine(recurrenceMath(a,d))], [
+      item("",1,lineHtml("Find ", termRequestHtml(2), "."), nField(termRequestHtml(2), a+d))
+    ])], {signature:`1M5:${d}:${a}`});
+  }},
+  "1M6": { mark:"1", features:{positionToTerm:1, pattern:1}, generate(){
+    const coeff = randInt(2,7), constant = randInt(0,5), target = randInt(4,9);
+    return q("1M6", makeKey("1M6"), [section("", ["The rule for the number of objects in Pattern n is", ruleLine(patternRuleMath(coeff, constant))], [
+      item("",1,lineHtml("Find ", patternRequestHtml(target), "."), nField(patternRequestHtml(target), coeff*target+constant))
+    ])], {signature:`1M6:${coeff}:${constant}:${target}`});
+  }},
+
+  "2M1": { mark:"2", features:{termToTerm:1, arithmetic:1, addSubtract:1}, generate(){
+    const d = signedD(true,true), a = chooseArithmeticStart(d,4,-25,60);
+    return q("2M1", makeKey("2M1"), [section("", [contextLine(`A sequence starts with ${fmtInt(a)}. The term-to-term rule is to ${d>0?`add ${d}`:`subtract ${Math.abs(d)}`} each time.`)], [
+      item("(a)",1,"Find the 2nd term.", nField("2nd term", a+d)),
+      item("(b)",1,"Find the 3rd term.", nField("3rd term", a+2*d))
+    ])], {signature:`2M1:${d}:${a}`});
+  }},
+  "2M2": { mark:"2", features:{positionToTerm:1, suffix:1}, generate(){
+    const d = signedD(true,true), c = randInt(-10,10), target = randInt(5,10);
+    return q("2M2", makeKey("2M2"), [section("", ["The position-to-term rule for a sequence is", ruleLine(sequenceRuleMath(d,c))], [
+      item("(a)",1,lineHtml("Find ", termRequestHtml(1), "."), nField(termRequestHtml(1), d+c)),
+      item("(b)",1,lineHtml("Find ", termRequestHtml(target), "."), nField(termRequestHtml(target), d*target+c))
+    ])], {signature:`2M2:${d}:${c}:${target}`});
+  }},
+  "2M3": { mark:"2", features:{termToTerm:1, recursive:1, suffix:1, arithmetic:1}, generate(){
+    const d = signedD(true,true), a = chooseArithmeticStart(d,4,-20,60);
+    return q("2M3", makeKey("2M3"), [section("", ["A sequence is given by", ruleLine(recurrenceMath(a,d))], [
+      item("(a)",1,lineHtml("Find ", termRequestHtml(2), "."), nField(termRequestHtml(2), a+d)),
+      item("(b)",1,lineHtml("Find ", termRequestHtml(3), "."), nField(termRequestHtml(3), a+2*d))
+    ])], {signature:`2M3:${d}:${a}`});
+  }},
+  "2M4": { mark:"2", features:{diagram:1, pattern:1, positionToTerm:1}, generate(){
+    const spec = patternSpec(randInt(2,5), randInt(0,3));
+    return q("2M4", makeKey("2M4"), [section("", ["The first three patterns in a sequence are shown.", diagramLine(spec)], [
+      item("(a)",1,`How many ${spec.unit} are in Pattern 4?`, nField("Pattern 4", patternValue(spec,4))),
+      item("(b)",1,`How many ${spec.unit} are in Pattern 5?`, nField("Pattern 5", patternValue(spec,5)))
+    ])], {signature:`2M4:${spec.coeff}:${spec.constant}:${spec.unit}`});
+  }},
+  "2M5": { mark:"2", features:{termToTerm:1, arithmetic:1, addSubtract:1}, generate(){
+    const d = signedD(true,true), a = chooseArithmeticStart(d,6,-20,70);
+    return q("2M5", makeKey("2M5"), [section("", ["Here are the first four terms of a sequence.", seqLine(arithmeticTerms(a,d,4).concat(["…"]))], [
+      item("(a)",1,"Write down the next term.", nField("Next term", a+4*d)),
+      item("(b)",1,"Write down the term after that.", nField("Following term", a+5*d))
+    ])], {signature:`2M5:${d}:${a}`});
+  }},
+  "2M6": { mark:"2", features:{positionToTerm:1, pattern:1}, generate(){
+    const coeff = randInt(2,8), constant = randInt(0,6), target = randInt(6,12);
+    return q("2M6", makeKey("2M6"), [section("", ["The rule for the number of objects in Pattern n is", ruleLine(patternRuleMath(coeff, constant))], [
+      item("(a)",1,lineHtml("Find ", patternRequestHtml(1), "."), nField(patternRequestHtml(1), coeff+constant)),
+      item("(b)",1,lineHtml("Find ", patternRequestHtml(target), "."), nField(patternRequestHtml(target), coeff*target+constant))
+    ])], {signature:`2M6:${coeff}:${constant}:${target}`});
+  }},
+
+  "3M1": { mark:"3", features:{termToTerm:1, arithmetic:1, addSubtract:1}, generate(){
+    const d = signedD(true,true), a = chooseArithmeticStart(d,5,-25,70);
+    return q("3M1", makeKey("3M1"), [section("", [contextLine(`A sequence starts with ${fmtInt(a)}. The term-to-term rule is to ${d>0?`add ${d}`:`subtract ${Math.abs(d)}`} each time.`)], [
+      item("(a)",1,"Find the 2nd term.", nField("2nd term", a+d)),
+      item("(b)",1,"Find the 3rd term.", nField("3rd term", a+2*d)),
+      item("(c)",1,"Find the 4th term.", nField("4th term", a+3*d))
+    ])], {signature:`3M1:${d}:${a}`});
+  }},
+  "3M2": { mark:"3", features:{positionToTerm:1, suffix:1}, generate(){
+    const d = signedD(true,true), c = randInt(-12,18), target = randInt(8,14);
+    return q("3M2", makeKey("3M2"), [section("", ["The position-to-term rule for a sequence is", ruleLine(sequenceRuleMath(d,c))], [
+      item("(a)",1,lineHtml("Find ", termRequestHtml(1), "."), nField(termRequestHtml(1), d+c)),
+      item("(b)",1,lineHtml("Find ", termRequestHtml(5), "."), nField(termRequestHtml(5), 5*d+c)),
+      item("(c)",1,lineHtml("Find ", termRequestHtml(target), "."), nField(termRequestHtml(target), target*d+c))
+    ])], {signature:`3M2:${d}:${c}:${target}`});
+  }},
+  "3M3": { mark:"3", features:{termToTerm:1, recursive:1, suffix:1, arithmetic:1}, generate(){
+    const d = signedD(true,true), a = chooseArithmeticStart(d,8,-30,70);
+    return q("3M3", makeKey("3M3"), [section("", ["A sequence is given by", ruleLine(recurrenceMath(a,d))], [
+      item("(a)",1,lineHtml("Find ", termRequestHtml(2), "."), nField(termRequestHtml(2), a+d)),
+      item("(b)",1,lineHtml("Find ", termRequestHtml(4), "."), nField(termRequestHtml(4), a+3*d)),
+      item("(c)",1,lineHtml("Find ", termRequestHtml(7), "."), nField(termRequestHtml(7), a+6*d))
+    ])], {signature:`3M3:${d}:${a}`});
+  }},
+  "3M4": { mark:"3", features:{diagram:1, pattern:1, positionToTerm:1}, generate(){
+    const spec = patternSpec(randInt(2,5), randInt(1,4));
+    return q("3M4", makeKey("3M4"), [section("", ["The first three patterns in a sequence are shown.", diagramLine(spec)], [
+      item("(a)",1,`How many ${spec.unit} are in Pattern 4?`, nField("Pattern 4", patternValue(spec,4))),
+      item("(b)",1,`How many ${spec.unit} are in Pattern 6?`, nField("Pattern 6", patternValue(spec,6))),
+      item("(c)",1,`How many ${spec.unit} are in Pattern 10?`, nField("Pattern 10", patternValue(spec,10)))
+    ])], {signature:`3M4:${spec.coeff}:${spec.constant}:${spec.unit}`});
+  }},
+  "3M5": { mark:"3", features:{positionToTerm:1, pattern:1}, generate(){
+    const coeff = randInt(2,7), constant = randInt(1,6);
+    return q("3M5", makeKey("3M5"), [section("", ["The rule for the number of objects in Pattern n is", ruleLine(patternRuleMath(coeff, constant))], [
+      item("(a)",1,lineHtml("Find ", patternRequestHtml(3), "."), nField(patternRequestHtml(3), coeff*3+constant)),
+      item("(b)",1,lineHtml("Find ", patternRequestHtml(6), "."), nField(patternRequestHtml(6), coeff*6+constant)),
+      item("(c)",1,lineHtml("Find ", patternRequestHtml(10), "."), nField(patternRequestHtml(10), coeff*10+constant))
+    ])], {signature:`3M5:${coeff}:${constant}`});
+  }},
+  "3M6": { mark:"3", features:{diagram:1, pattern:1, positionToTerm:1}, generate(){
+    const spec = patternSpec(randInt(2,5), randInt(0,4));
+    return q("3M6", makeKey("3M6"), [section("", ["The first three patterns in a sequence are shown.", diagramLine(spec), "Let n be the pattern number."], [
+      item("(a)",1,`Which rule gives the number of ${spec.unit} in Pattern n?`, ruleChoiceField(spec.coeff, spec.constant)),
+      item("(b)",1,`How many ${spec.unit} are in Pattern 8?`, nField("Pattern 8", patternValue(spec,8))),
+      item("(c)",1,`How many ${spec.unit} are in Pattern 12?`, nField("Pattern 12", patternValue(spec,12)))
+    ])], {signature:`3M6:${spec.coeff}:${spec.constant}:${spec.unit}`});
+  }},
+
+  "4M1": { mark:"4", features:{termToTerm:1, arithmetic:1, addSubtract:1}, generate(){
+    const d = signedD(true,true), a = chooseArithmeticStart(d,8,-30,80);
+    return q("4M1", makeKey("4M1"), [
+      section("(a)", [contextLine(`A sequence starts with ${fmtInt(a)}. The term-to-term rule is to ${d>0?`add ${d}`:`subtract ${Math.abs(d)}`} each time.`)], [
+        item("(i)",1,"Find the 2nd term.", nField("2nd term", a+d)),
+        item("(ii)",1,"Find the 3rd term.", nField("3rd term", a+2*d))
+      ]),
+      section("(b)", ["Use the same sequence."], [
+        item("(i)",1,"Find the 4th term.", nField("4th term", a+3*d)),
+        item("(ii)",1,"Find the 8th term.", nField("8th term", a+7*d))
+      ])
+    ], {signature:`4M1:${d}:${a}`});
+  }},
+  "4M2": { mark:"4", features:{positionToTerm:1, suffix:1}, generate(){
+    let d, c, target, vals;
+    for(let tries=0; tries<300; tries++){
+      d = signedD(true,true); c = randInt(-15,18); target = randInt(8,14);
+      vals = [d+c,2*d+c,5*d+c,target*d+c];
+      if(vals.every(v => v >= -80 && v <= 120)) break;
+    }
+    return q("4M2", makeKey("4M2"), [
+      section("(a)", ["The position-to-term rule for a sequence is", ruleLine(sequenceRuleMath(d,c))], [
+        item("(i)",1,lineHtml("Find ", termRequestHtml(1), "."), nField(termRequestHtml(1), d+c)),
+        item("(ii)",1,lineHtml("Find ", termRequestHtml(2), "."), nField(termRequestHtml(2), 2*d+c))
+      ]),
+      section("(b)", ["Use the same rule."], [
+        item("(i)",1,lineHtml("Find ", termRequestHtml(5), "."), nField(termRequestHtml(5), 5*d+c)),
+        item("(ii)",1,lineHtml("Find ", termRequestHtml(target), "."), nField(termRequestHtml(target), target*d+c))
+      ])
+    ], {signature:`4M2:${d}:${c}:${target}`});
+  }},
+  "4M3": { mark:"4", features:{termToTerm:1, recursive:1, suffix:1, arithmetic:1}, generate(){
+    const d = signedD(true,true), a = chooseArithmeticStart(d,10,-30,80);
+    return q("4M3", makeKey("4M3"), [
+      section("(a)", ["A sequence is given by", ruleLine(recurrenceMath(a,d))], [
+        item("(i)",1,lineHtml("Find ", termRequestHtml(2), "."), nField(termRequestHtml(2), a+d)),
+        item("(ii)",1,lineHtml("Find ", termRequestHtml(3), "."), nField(termRequestHtml(3), a+2*d))
+      ]),
+      section("(b)", ["Use the same recursive rule."], [
+        item("(i)",1,lineHtml("Find ", termRequestHtml(4), "."), nField(termRequestHtml(4), a+3*d)),
+        item("(ii)",1,lineHtml("Find ", termRequestHtml(10), "."), nField(termRequestHtml(10), a+9*d))
+      ])
+    ], {signature:`4M3:${d}:${a}`});
+  }},
+  "4M4": { mark:"4", features:{diagram:1, pattern:1, positionToTerm:1}, generate(){
+    const spec = patternSpec(randInt(2,5), randInt(1,4));
+    return q("4M4", makeKey("4M4"), [
+      section("(a)", ["The first three patterns in a sequence are shown.", diagramLine(spec)], [
+        item("(i)",1,`How many ${spec.unit} are in Pattern 4?`, nField("Pattern 4", patternValue(spec,4))),
+        item("(ii)",1,`How many ${spec.unit} are in Pattern 5?`, nField("Pattern 5", patternValue(spec,5)))
+      ]),
+      section("(b)", ["Let n be the pattern number."], [
+        item("(i)",1,`Which rule gives the number of ${spec.unit} in Pattern n?`, ruleChoiceField(spec.coeff, spec.constant)),
+        item("(ii)",1,`How many ${spec.unit} are in Pattern 9?`, nField("Pattern 9", patternValue(spec,9)))
+      ])
+    ], {signature:`4M4:${spec.coeff}:${spec.constant}:${spec.unit}`});
+  }},
+  "4M5": { mark:"4", features:{termToTerm:1, arithmetic:1, addSubtract:1}, generate(){
+    const d = signedD(true,true), a = chooseArithmeticStart(d,10,-30,80);
+    return q("4M5", makeKey("4M5"), [
+      section("(a)", ["Here are the first three terms of a sequence.", seqLine(arithmeticTerms(a,d,3).concat(["…"]))], [
+        item("(i)",1,`The rule is to ${d>0?`add ${d}`:`subtract ${Math.abs(d)}`} each time. Find the 4th term.`, nField("4th term", a+3*d)),
+        item("(ii)",1,"Find the 5th term.", nField("5th term", a+4*d))
+      ]),
+      section("(b)", ["Use the same sequence."], [
+        item("(i)",1,"Find the 8th term.", nField("8th term", a+7*d)),
+        item("(ii)",1,"Find the 10th term.", nField("10th term", a+9*d))
+      ])
+    ], {signature:`4M5:${d}:${a}`});
+  }},
+  "4M6": { mark:"4", features:{positionToTerm:1, pattern:1}, generate(){
+    const coeff = randInt(2,8), constant = randInt(1,8);
+    return q("4M6", makeKey("4M6"), [
+      section("(a)", ["The rule for the number of objects in Pattern n is", ruleLine(patternRuleMath(coeff, constant))], [
+        item("(i)",1,lineHtml("Find ", patternRequestHtml(1), "."), nField(patternRequestHtml(1), coeff+constant)),
+        item("(ii)",1,lineHtml("Find ", patternRequestHtml(3), "."), nField(patternRequestHtml(3), 3*coeff+constant))
+      ]),
+      section("(b)", ["Use the same rule."], [
+        item("(i)",1,lineHtml("Find ", patternRequestHtml(7), "."), nField(patternRequestHtml(7), 7*coeff+constant)),
+        item("(ii)",1,lineHtml("Find ", patternRequestHtml(12), "."), nField(patternRequestHtml(12), 12*coeff+constant))
+      ])
+    ], {signature:`4M6:${coeff}:${constant}`});
+  }},
+
+  "5M1": { mark:"5", features:{termToTerm:1, arithmetic:1, addSubtract:1}, generate(){
+    const d = signedD(true,true), a = chooseArithmeticStart(d,12,-35,90);
+    return q("5M1", makeKey("5M1"), [
+      section("(a)", [contextLine(`A sequence starts with ${fmtInt(a)}. The term-to-term rule is to ${d>0?`add ${d}`:`subtract ${Math.abs(d)}`} each time.`)], [
+        item("(i)",1,"Find the 2nd term.", nField("2nd term", a+d)),
+        item("(ii)",1,"Find the 3rd term.", nField("3rd term", a+2*d))
+      ]),
+      section("(b)", ["Use the same sequence."], [
+        item("(i)",1,"Find the 4th term.", nField("4th term", a+3*d)),
+        item("(ii)",1,"Find the 8th term.", nField("8th term", a+7*d)),
+        item("(iii)",1,"Find the 12th term.", nField("12th term", a+11*d))
+      ])
+    ], {signature:`5M1:${d}:${a}`});
+  }},
+  "5M2": { mark:"5", features:{positionToTerm:1, suffix:1}, generate(){
+    const d = signedD(true,true), c = randInt(-12,18);
+    return q("5M2", makeKey("5M2"), [
+      section("(a)", ["The position-to-term rule for a sequence is", ruleLine(sequenceRuleMath(d,c))], [
+        item("(i)",1,lineHtml("Find ", termRequestHtml(1), "."), nField(termRequestHtml(1), d+c)),
+        item("(ii)",1,lineHtml("Find ", termRequestHtml(2), "."), nField(termRequestHtml(2), 2*d+c))
+      ]),
+      section("(b)", ["Use the same rule."], [
+        item("(i)",1,lineHtml("Find ", termRequestHtml(5), "."), nField(termRequestHtml(5), 5*d+c)),
+        item("(ii)",1,lineHtml("Find ", termRequestHtml(10), "."), nField(termRequestHtml(10), 10*d+c)),
+        item("(iii)",1,lineHtml("Find ", termRequestHtml(20), "."), nField(termRequestHtml(20), 20*d+c))
+      ])
+    ], {signature:`5M2:${d}:${c}`});
+  }},
+  "5M3": { mark:"5", features:{termToTerm:1, recursive:1, suffix:1, arithmetic:1}, generate(){
+    const d = signedD(true,true), a = chooseArithmeticStart(d,10,-30,80);
+    return q("5M3", makeKey("5M3"), [
+      section("(a)", ["A sequence is given by", ruleLine(recurrenceMath(a,d))], [
+        item("(i)",1,lineHtml("Find ", termRequestHtml(2), "."), nField(termRequestHtml(2), a+d)),
+        item("(ii)",1,lineHtml("Find ", termRequestHtml(3), "."), nField(termRequestHtml(3), a+2*d))
+      ]),
+      section("(b)", ["Use the same recursive rule."], [
+        item("(i)",1,lineHtml("Find ", termRequestHtml(4), "."), nField(termRequestHtml(4), a+3*d)),
+        item("(ii)",1,lineHtml("Find ", termRequestHtml(6), "."), nField(termRequestHtml(6), a+5*d)),
+        item("(iii)",1,lineHtml("Find ", termRequestHtml(10), "."), nField(termRequestHtml(10), a+9*d))
+      ])
+    ], {signature:`5M3:${d}:${a}`});
+  }},
+  "5M4": { mark:"5", features:{diagram:1, pattern:1, positionToTerm:1}, generate(){
+    const spec = patternSpec(randInt(2,5), randInt(1,4));
+    return q("5M4", makeKey("5M4"), [
+      section("(a)", ["The first three patterns in a sequence are shown.", diagramLine(spec)], [
+        item("(i)",1,`How many ${spec.unit} are in Pattern 4?`, nField("Pattern 4", patternValue(spec,4))),
+        item("(ii)",1,`How many ${spec.unit} are in Pattern 5?`, nField("Pattern 5", patternValue(spec,5)))
+      ]),
+      section("(b)", ["Let n be the pattern number."], [
+        item("(i)",1,`Which rule gives the number of ${spec.unit} in Pattern n?`, ruleChoiceField(spec.coeff, spec.constant)),
+        item("(ii)",1,`How many ${spec.unit} are in Pattern 10?`, nField("Pattern 10", patternValue(spec,10))),
+        item("(iii)",1,`How many ${spec.unit} are in Pattern 15?`, nField("Pattern 15", patternValue(spec,15)))
+      ])
+    ], {signature:`5M4:${spec.coeff}:${spec.constant}:${spec.unit}`});
+  }},
+  "5M5": { mark:"5", features:{termToTerm:1, arithmetic:1, addSubtract:1}, generate(){
+    const d = signedD(true,true), a = chooseArithmeticStart(d,14,-35,90);
+    return q("5M5", makeKey("5M5"), [
+      section("(a)", ["Here are the first four terms of a sequence.", seqLine(arithmeticTerms(a,d,4).concat(["…"]))], [
+        item("(i)",1,"Write down the next term.", nField("Next term", a+4*d)),
+        item("(ii)",1,"Write down the term after that.", nField("Following term", a+5*d))
+      ]),
+      section("(b)", ["Use the same term-to-term rule."], [
+        item("(i)",1,"Find the 8th term.", nField("8th term", a+7*d)),
+        item("(ii)",1,"Find the 10th term.", nField("10th term", a+9*d)),
+        item("(iii)",1,"Find the 14th term.", nField("14th term", a+13*d))
+      ])
+    ], {signature:`5M5:${d}:${a}`});
+  }},
+  "5M6": { mark:"5", features:{positionToTerm:1, pattern:1}, generate(){
+    const coeff = randInt(2,8), constant = randInt(1,8);
+    return q("5M6", makeKey("5M6"), [
+      section("(a)", ["The rule for the number of objects in Pattern n is", ruleLine(patternRuleMath(coeff, constant))], [
+        item("(i)",1,lineHtml("Find ", patternRequestHtml(1), "."), nField(patternRequestHtml(1), coeff+constant)),
+        item("(ii)",1,lineHtml("Find ", patternRequestHtml(2), "."), nField(patternRequestHtml(2), 2*coeff+constant))
+      ]),
+      section("(b)", ["Use the same rule."], [
+        item("(i)",1,lineHtml("Find ", patternRequestHtml(5), "."), nField(patternRequestHtml(5), 5*coeff+constant)),
+        item("(ii)",1,lineHtml("Find ", patternRequestHtml(10), "."), nField(patternRequestHtml(10), 10*coeff+constant)),
+        item("(iii)",1,lineHtml("Find ", patternRequestHtml(20), "."), nField(patternRequestHtml(20), 20*coeff+constant))
+      ])
+    ], {signature:`5M6:${coeff}:${constant}`});
+  }}
+};
+
+const SLOT_KEYS_BY_MARK = {
+  "1":["1M1","1M2","1M3","1M4","1M5","1M6"],
+  "2":["2M1","2M2","2M3","2M4","2M5","2M6"],
+  "3":["3M1","3M2","3M3","3M4","3M5","3M6"],
+  "4":["4M1","4M2","4M3","4M4","4M5","4M6"],
+  "5":["5M1","5M2","5M3","5M4","5M5","5M6"]
+};
+let GENERATED = {};
+let latestSelectedQuizKeys = [];
+let latestSelectedQuizProfile = "standard";
+let selectedQuizFallbackUsed = false;
+
+const STATE = {
+  responses: {},
+  practiceBestScoreByQuestion: {},
+  assessmentScoreByQuestion: {},
+  assessmentSubmitted: {},
+  lastCheckedScore: {},
+  checked: {},
+  revealed: {},
+  revealedOnce: {},
+  scoreLocked: {},
+  mode: "practice",
+  assessmentStarted: false,
+  lockedViewMode: null,
+  lockedSelectedQuizKeys: null,
+  lockedQuizProfile: null
+};
+
+function clearQuestionState(qkey){
+  delete STATE.responses[qkey];
+  delete STATE.practiceBestScoreByQuestion[qkey];
+  delete STATE.assessmentScoreByQuestion[qkey];
+  delete STATE.assessmentSubmitted[qkey];
+  delete STATE.lastCheckedScore[qkey];
+  delete STATE.checked[qkey];
+  delete STATE.revealed[qkey];
+  delete STATE.revealedOnce[qkey];
+  delete STATE.scoreLocked[qkey];
+}
+function generateSlot(slotKey, seenSignatures=null){
+  const template = TEMPLATES[slotKey];
+  let qn = null;
+  for(let tries=0; tries<160; tries++){
+    try{
+      const candidate = template.generate();
+      if(!seenSignatures || !seenSignatures.has(candidate.signature)){
+        qn = candidate;
+        if(seenSignatures) seenSignatures.add(qn.signature);
+        break;
+      }
+    } catch(err){ qn = null; }
+  }
+  if(!qn) qn = template.generate();
+  const old = GENERATED[slotKey];
+  if(old && old.key !== qn.key) clearQuestionState(old.key);
+  GENERATED[slotKey] = qn;
+}
+function initGeneratedAll(resetState=false){
+  if(resetState) Object.keys(GENERATED).forEach(k => clearQuestionState(GENERATED[k].key));
+  GENERATED = {};
+  const seen = new Set();
+  Object.keys(TEMPLATES).forEach(slotKey => generateSlot(slotKey, seen));
+}
+function allSlotKeys(){ return Object.values(SLOT_KEYS_BY_MARK).flat(); }
+function activeViewMode(){
+  if(STATE.assessmentStarted && STATE.lockedViewMode) return STATE.lockedViewMode;
+  return byId("viewSel") ? byId("viewSel").value : "full";
+}
+function activeSelectedKeys(){
+  if(STATE.assessmentStarted && STATE.lockedSelectedQuizKeys) return STATE.lockedSelectedQuizKeys.slice();
+  return latestSelectedQuizKeys.slice();
+}
+function slotKeysForMark(mark){
+  if(activeViewMode() === "selected") return activeSelectedKeys();
+  return (SLOT_KEYS_BY_MARK[mark] || []).slice();
+}
+function activeSlotKeys(){ return activeViewMode() === "selected" ? activeSelectedKeys() : allSlotKeys(); }
+function activeQuestions(){ return activeSlotKeys().map(k => GENERATED[k]).filter(Boolean); }
+function currentMode(){ return byId("modeSel") ? byId("modeSel").value : STATE.mode; }
+function questionState(qkey){
+  if(!STATE.responses[qkey]) STATE.responses[qkey] = {};
+  const mode = currentMode();
+  return {
+    mode,
+    responses: STATE.responses[qkey],
+    checked: !!STATE.checked[qkey],
+    revealed: !!STATE.revealed[qkey],
+    revealedOnce: !!STATE.revealedOnce[qkey],
+    scoreLocked: !!STATE.scoreLocked[qkey] || !!STATE.revealedOnce[qkey],
+    assessmentSubmitted: !!STATE.assessmentSubmitted[qkey],
+    lastChecked: STATE.lastCheckedScore[qkey] ?? null,
+    practiceBest: STATE.practiceBestScoreByQuestion[qkey] ?? 0,
+    assessmentScore: STATE.assessmentScoreByQuestion[qkey] ?? 0
+  };
+}
+function totalAvailable(){ return activeQuestions().reduce((s,q)=>s+q.marksTotal,0); }
+function scoreForQuestion(qkey){ return currentMode() === "assessment" ? (STATE.assessmentScoreByQuestion[qkey] || 0) : (STATE.practiceBestScoreByQuestion[qkey] || 0); }
+function totalScore(){ return activeQuestions().reduce((s,q)=>s+scoreForQuestion(q.key),0); }
+function stableKey(qkey, sectionIndex, itemIndex){ return qkey + "__s" + sectionIndex + "__i" + itemIndex; }
+function parseNumber(raw){
+  let s = String(raw ?? "").trim().replace(/−/g,"-").replace(/\u00A0/g," ").replace(/\s+/g," ");
+  if(!s) return null;
+  s = s.replace(/^(?:term|term number|pattern|pattern number|value|answer)\s*=\s*/i, "").trim();
+  s = s.replace(/\b(st|nd|rd|th)\b/gi, "");
+  s = s.replace(/^\(\s*/, "").replace(/\s*\)$/, "").trim();
+  if(/^[-+]?\d{1,3}(,\d{3})+(?:\.\d+)?$/.test(s)) s = s.replace(/,/g, "");
+  const direct = Number(s);
+  if(Number.isFinite(direct)) return direct;
+  const matches = s.match(/[-+]?\d+(?:\.\d+)?/g);
+  if(matches && matches.length === 1){
+    const n = Number(matches[0]);
+    return Number.isFinite(n) ? n : null;
+  }
+  return null;
+}
+function isCorrect(field, raw){
+  if(field.kind === "integer"){
+    const n = parseNumber(raw);
+    return n !== null && Number.isInteger(n) && n === field.value;
+  }
+  if(field.kind === "number"){
+    const n = parseNumber(raw);
+    return n !== null && Math.abs(n - field.value) < 1e-9;
+  }
+  if(field.kind === "choice") return String(raw) === String(field.answerIndex);
+  return false;
+}
+function fieldHint(field){
+  if(field.kind === "choice") return "Select one option.";
+  if(field.kind === "integer") return "Enter an exact whole number. Ordinal text such as 'th' is ignored.";
+  return "Enter an exact number. Simple text is ignored if there is only one number.";
+}
+function renderNotes(){
+  const host = byId("notesBox");
+  const sections = [
+    ["Teacher-facing A35 notes", META.teacherNotes],
+    ["Full-bank / selected-quiz notes", META.fullBankRule],
+    ["RNG / generator notes", META.rngNotes],
+    ["Dynamic generator validation", META.dynamicValidationNotes],
+    ["Tool / delivery notes", META.toolNotes]
+  ];
+  host.innerHTML = sections.map(([title, items], idx) =>
+    `<details class="note-panel"${idx===0 ? " open":""}><summary>${escapeHtml(title)}</summary><div class="note-body">${items.map(t=>`<p>${escapeHtml(t)}</p>`).join("")}</div></details>`
+  ).join("");
+}
+function renderField(question, sectionIndex, itemIndex, field){
+  const key = stableKey(question.key, sectionIndex, itemIndex);
+  const qs = questionState(question.key);
+  if(field.kind === "number" || field.kind === "integer"){
+    return `
+      <div class="answer-area">
+        <div class="answer-row">
+          <label for="${key}">${renderInlineThing(field.label)}:</label>
+          <input id="${key}" class="answer-input" type="text" inputmode="text" value="${escapeHtml(qs.responses[key] || "")}" placeholder="answer">
+        </div>
+        <div class="answer-hint">${escapeHtml(fieldHint(field))}</div>
+        <div class="part-feedback" id="status_${key}"></div>
+      </div>`;
+  }
+  if(field.kind === "choice"){
+    return `
+      <div class="answer-area">
+        <div class="answer-row"><label>${escapeHtml(field.label)}:</label></div>
+        <div class="choice-group" id="cg_${key}">
+          ${field.options.map((opt, idx) => `
+            <label class="choice-row">
+              <input type="radio" name="${key}" value="${idx}" ${String(qs.responses[key])===String(idx) ? "checked":""}>
+              <span>${renderInlineThing(opt)}</span>
+            </label>`).join("")}
+        </div>
+        <div class="answer-hint">${escapeHtml(fieldHint(field))}</div>
+        <div class="part-feedback" id="status_${key}"></div>
+      </div>`;
+  }
+  return "";
+}
+function renderQuestion(){
+  const question = currentQuestion();
+  const host = byId("questionHost");
+  if(!question){ host.innerHTML = `<p class="muted">No question is selected.</p>`; updateCounter(); return; }
+  host.innerHTML = `
+    <div class="question-head">
+      <h2>${escapeHtml(question.id)}<span class="badge">${question.marksTotal} marks</span></h2>
+      <div class="variant-note">Generated variant: ${escapeHtml(question.key)}</div>
+    </div>`;
+  question.sections.forEach((sec, sectionIndex) => {
+    const secTotal = sec.items.reduce((s,it)=>s+it.marks,0);
+    const card = document.createElement("div");
+    card.className = "section-card";
+    let html = `
+      <div class="section-top">
+        <div class="section-label">${escapeHtml(sec.label || "Question")}</div>
+        <div class="section-total">[${secTotal}]</div>
+      </div>
+      ${sec.intro.length ? `<div class="section-intro">${renderPromptLines(sec.intro)}</div>` : ""}`;
+    sec.items.forEach((it, itemIndex) => {
+      const label = sec.label ? `${sec.label}${it.label || ""}` : (it.label || "Question");
+      html += `
+        <div class="subtask-card">
+          <div class="subtask-top">
+            <div class="subtask-label">${escapeHtml(label)}</div>
+            <div class="subtask-marks">[${it.marks}]</div>
+          </div>
+          <div class="subtask-prompt">${renderPromptLines(it.promptLines)}</div>
+          ${renderField(question, sectionIndex, itemIndex, it.field)}
+        </div>`;
+    });
+    card.innerHTML = html;
+    host.appendChild(card);
+  });
+  bindInputs(question);
+  applyState(question);
+  updateCounter();
+}
+function bindInputs(question){
+  const qs = questionState(question.key);
+  const inputLocked = qs.revealed || qs.assessmentSubmitted;
+  question.sections.forEach((sec, sectionIndex) => {
+    sec.items.forEach((it, itemIndex) => {
+      const key = stableKey(question.key, sectionIndex, itemIndex);
+      if(it.field.kind === "number" || it.field.kind === "integer"){
+        const el = byId(key);
+        if(el){
+          el.disabled = inputLocked;
+          el.addEventListener("input", () => {
+            if(inputLocked) return;
+            const qsNow = questionState(question.key);
+            qsNow.responses[key] = el.value;
+            STATE.responses[question.key] = qsNow.responses;
+            STATE.checked[question.key] = false;
+            STATE.revealed[question.key] = false;
+            STATE.lastCheckedScore[question.key] = null;
+            applyState(question);
+          });
+        }
+      } else if(it.field.kind === "choice"){
+        const group = byId("cg_" + key);
+        if(group){
+          group.querySelectorAll('input[type="radio"]').forEach(r => {
+            r.disabled = inputLocked;
+            r.addEventListener("change", () => {
+              if(inputLocked) return;
+              const qsNow = questionState(question.key);
+              qsNow.responses[key] = r.value;
+              STATE.responses[question.key] = qsNow.responses;
+              STATE.checked[question.key] = false;
+              STATE.revealed[question.key] = false;
+              STATE.lastCheckedScore[question.key] = null;
+              applyState(question);
+            });
+          });
+        }
+      }
+    });
+  });
+}
+function setChoiceDisabledStyle(group){
+  if(!group) return;
+  const disabled = Array.from(group.querySelectorAll('input[type="radio"]')).some(r => r.disabled);
+  group.querySelectorAll('.choice-row').forEach(row => row.classList.toggle("disabled", disabled));
+}
+function applyState(question){
+  const qs = questionState(question.key);
+  question.sections.forEach((sec, sectionIndex) => {
+    sec.items.forEach((it, itemIndex) => {
+      const key = stableKey(question.key, sectionIndex, itemIndex);
+      const status = byId(`status_${key}`);
+      if(!status) return;
+      status.className = "part-feedback";
+      if(it.field.kind === "number" || it.field.kind === "integer"){
+        const el = byId(key);
+        if(!el) return;
+        el.classList.remove("field-ok","field-bad");
+        el.disabled = qs.revealed || qs.assessmentSubmitted;
+        if(qs.revealed){
+          el.value = it.field.display;
+          el.classList.add("field-ok");
+          status.classList.add("good");
+          status.textContent = "Answer shown.";
+          return;
+        }
+        if(qs.assessmentSubmitted){ status.textContent = "Submitted."; return; }
+        if(qs.checked){
+          const ok = isCorrect(it.field, qs.responses[key]);
+          if(ok){
+            el.classList.add("field-ok");
+            status.classList.add("good");
+            status.textContent = `Correct: ${it.marks}/${it.marks}`;
+          } else {
+            el.classList.add("field-bad");
+            status.classList.add("bad");
+            status.textContent = qs.scoreLocked ? `Practice check only: 0/${it.marks} (score locked)` : `Not correct yet: 0/${it.marks}`;
+          }
+        }
+      } else if(it.field.kind === "choice"){
+        const group = byId("cg_" + key);
+        if(!group) return;
+        group.classList.remove("choice-box-ok","choice-box-bad");
+        group.querySelectorAll('input[type="radio"]').forEach(r => { r.disabled = qs.revealed || qs.assessmentSubmitted; });
+        setChoiceDisabledStyle(group);
+        if(qs.revealed){
+          group.querySelectorAll('input[type="radio"]').forEach((r, idx) => { r.checked = idx === it.field.answerIndex; });
+          group.classList.add("choice-box-ok");
+          status.classList.add("good");
+          status.textContent = "Answer shown.";
+          return;
+        }
+        if(qs.assessmentSubmitted){ status.textContent = "Submitted."; return; }
+        if(qs.checked){
+          const ok = isCorrect(it.field, qs.responses[key]);
+          if(ok){
+            group.classList.add("choice-box-ok");
+            status.classList.add("good");
+            status.textContent = `Correct: ${it.marks}/${it.marks}`;
+          } else {
+            group.classList.add("choice-box-bad");
+            status.classList.add("bad");
+            status.textContent = qs.scoreLocked ? `Practice check only: 0/${it.marks} (score locked)` : `Not correct yet: 0/${it.marks}`;
+          }
+        }
+      }
+    });
+  });
+  updateResultPanel(question, qs);
+}
+function updateResultPanel(question, qs){
+  const total = totalAvailable();
+  const score = totalScore();
+  const modeText = qs.mode === "assessment" ? "Assessment" : "Practice";
+  if(qs.revealed){
+    byId("resultPanel").innerHTML = `<p><span class="result-strong">${escapeHtml(question.id)}</span> answers revealed.</p><p class="muted">This generated question is now score-locked. Revealed answers will not add marks to either score mode.</p><p class="muted">${modeText} score: ${score} / ${total}</p>`;
+  } else if(qs.assessmentSubmitted){
+    byId("resultPanel").innerHTML = `<p><span class="result-strong">${escapeHtml(question.id)}</span> submitted in assessment mode: <span class="result-strong">${qs.assessmentScore} / ${question.marksTotal}</span></p><p class="muted">Inputs are locked for this generated question. Field-by-field correctness is hidden until answers are revealed.</p><p class="muted">${modeText} score: ${score} / ${total}</p>`;
+  } else if(qs.checked && qs.lastChecked != null){
+    if(qs.scoreLocked){
+      byId("resultPanel").innerHTML = `<p><span class="result-strong">${escapeHtml(question.id)}</span> practice check: <span class="result-strong">${qs.lastChecked} / ${question.marksTotal}</span></p><p class="muted">This generated question is score-locked because answers were revealed earlier. The ${modeText.toLowerCase()} score has not increased.</p><p class="muted">${modeText} score: ${score} / ${total}</p>`;
+    } else {
+      byId("resultPanel").innerHTML = `<p><span class="result-strong">${escapeHtml(question.id)}</span> practice check: <span class="result-strong">${qs.lastChecked} / ${question.marksTotal}</span></p><p class="muted">Practice mode keeps the best score for this generated question after repeated checks.</p><p class="muted">Practice score: ${score} / ${total}</p>`;
+    }
+  } else if(qs.scoreLocked){
+    byId("resultPanel").innerHTML = `<p><span class="result-strong">${escapeHtml(question.id)}</span> is score-locked because answers were revealed earlier.</p><p class="muted">You may clear and re-enter answers for practice feedback, but this generated question can no longer add marks in either mode.</p><p class="muted">${modeText} score: ${score} / ${total}</p>`;
+  } else if(qs.mode === "assessment"){
+    byId("resultPanel").innerHTML = `<p><span class="result-strong">${escapeHtml(question.id)}</span> is ready in assessment mode.</p><p class="muted">You get one submit for this generated question. Field-by-field correctness will be hidden until answers are revealed.</p><p class="muted">Assessment score: ${score} / ${total}</p>`;
+  } else {
+    byId("resultPanel").innerHTML = `<p><span class="result-strong">${escapeHtml(question.id)}</span> is ready in practice mode.</p><p class="muted">Enter answers, then use Check answers. Repeated checks are allowed in practice mode.</p><p class="muted">Practice score: ${score} / ${total}</p>`;
+  }
+}
+function collectCurrentScore(question, qs){
+  let total = 0;
+  question.sections.forEach((sec, sectionIndex) => {
+    sec.items.forEach((it, itemIndex) => {
+      const key = stableKey(question.key, sectionIndex, itemIndex);
+      if(it.field.kind === "number" || it.field.kind === "integer"){
+        const el = byId(key);
+        const raw = el ? el.value : qs.responses[key];
+        qs.responses[key] = raw;
+        if(isCorrect(it.field, raw)) total += it.marks;
+      } else if(it.field.kind === "choice"){
+        if(isCorrect(it.field, qs.responses[key])) total += it.marks;
+      }
+    });
+  });
+  STATE.responses[question.key] = qs.responses;
+  return total;
+}
+function markCurrent(){
+  const question = currentQuestion();
+  if(!question) return;
+  const qs = questionState(question.key);
+  if(qs.revealed || qs.scoreLocked || qs.revealedOnce){
+    STATE.checked[question.key] = true;
+    STATE.scoreLocked[question.key] = true;
+    STATE.lastCheckedScore[question.key] = collectCurrentScore(question, qs);
+    applyState(question);
+    updateCounter();
+    return;
+  }
+  if(qs.mode === "assessment"){
+    startAssessmentIfNeeded();
+    if(qs.assessmentSubmitted){
+      byId("resultPanel").innerHTML = `<p><span class="result-strong">${escapeHtml(question.id)}</span> has already been submitted in assessment mode.</p><p class="muted">Assessment mode allows one submit per generated question.</p>`;
+      return;
+    }
+    const total = collectCurrentScore(question, qs);
+    STATE.assessmentScoreByQuestion[question.key] = total;
+    STATE.assessmentSubmitted[question.key] = true;
+    STATE.checked[question.key] = true;
+    STATE.lastCheckedScore[question.key] = total;
+    applyState(question);
+    updateCounter();
+    return;
+  }
+  if(qs.assessmentSubmitted){
+    byId("resultPanel").innerHTML = `<p><span class="result-strong">${escapeHtml(question.id)}</span> has already been submitted in assessment mode.</p><p class="muted">Practice checks are disabled for this generated question so the submitted response remains intact.</p>`;
+    return;
+  }
+  const total = collectCurrentScore(question, qs);
+  STATE.checked[question.key] = true;
+  STATE.lastCheckedScore[question.key] = total;
+  STATE.practiceBestScoreByQuestion[question.key] = Math.max(STATE.practiceBestScoreByQuestion[question.key] || 0, total);
+  applyState(question);
+  updateCounter();
+}
+function revealCurrent(){
+  const question = currentQuestion();
+  if(!question) return;
+  STATE.revealedOnce[question.key] = true;
+  STATE.scoreLocked[question.key] = true;
+  STATE.revealed[question.key] = true;
+  STATE.checked[question.key] = false;
+  STATE.lastCheckedScore[question.key] = null;
+  applyState(question);
+  updateCounter();
+}
+function clearCurrent(){
+  const question = currentQuestion();
+  if(!question) return;
+  if(STATE.assessmentSubmitted[question.key]){
+    byId("resultPanel").innerHTML = `<p><span class="result-strong">${escapeHtml(question.id)}</span> has been submitted in assessment mode.</p><p class="muted">Clear answers is disabled for assessment-submitted questions so the submitted response remains intact.</p><p class="muted">${currentMode() === "assessment" ? "Assessment" : "Practice"} score: ${totalScore()} / ${totalAvailable()}</p>`;
+    return;
+  }
+  const wasRevealedOnce = !!STATE.revealedOnce[question.key];
+  STATE.responses[question.key] = {};
+  STATE.checked[question.key] = false;
+  STATE.revealed[question.key] = false;
+  STATE.lastCheckedScore[question.key] = null;
+  STATE.scoreLocked[question.key] = !!wasRevealedOnce;
+  renderQuestion();
+}
+function currentQuestion(){
+  const slotKey = byId("qSel") ? byId("qSel").value : null;
+  return GENERATED[slotKey];
+}
+function firstMarkWithQuestions(){
+  const marks = Object.keys(SLOT_KEYS_BY_MARK).sort((a,b)=>Number(a)-Number(b));
+  return marks.find(m => slotKeysForMark(m).length > 0) || marks[0];
+}
+function renderSelectors(){
+  const markSel = byId("markSel");
+  const qSel = byId("qSel");
+  const oldMark = markSel.value;
+  const oldSlot = qSel.value;
+  const marks = Object.keys(SLOT_KEYS_BY_MARK).sort((a,b)=>Number(a)-Number(b));
+  markSel.innerHTML = marks.map(m => `<option value="${m}">${m} mark${m==="1"?"":"s"}</option>`).join("");
+  if(activeViewMode() === "selected"){
+    const list = activeSelectedKeys();
+    const firstSlot = list[0] || "";
+    const firstMark = firstSlot ? TEMPLATES[firstSlot].mark : marks[0];
+    markSel.value = firstMark;
+    qSel.innerHTML = list.map((slotKey, idx) => `<option value="${slotKey}">${idx + 1}. ${escapeHtml(GENERATED[slotKey].id)}</option>`).join("");
+    qSel.value = list.includes(oldSlot) ? oldSlot : firstSlot;
+    return;
+  }
+  markSel.value = marks.includes(oldMark) && slotKeysForMark(oldMark).length ? oldMark : firstMarkWithQuestions();
+  const list = slotKeysForMark(markSel.value);
+  qSel.innerHTML = list.map(slotKey => `<option value="${slotKey}">${escapeHtml(GENERATED[slotKey].id)}</option>`).join("");
+  qSel.value = list.includes(oldSlot) ? oldSlot : (list[0] || "");
+}
+function syncQuestion(){ renderSelectors(); renderQuestion(); updateGenerationControls(); }
+function stepQuestion(delta){
+  const qSel = byId("qSel");
+  const list = activeViewMode() === "selected" ? activeSelectedKeys() : slotKeysForMark(byId("markSel").value);
+  if(!list.length) return;
+  let idx = list.indexOf(qSel.value);
+  if(idx < 0) idx = 0;
+  idx = (idx + delta + list.length) % list.length;
+  qSel.value = list[idx];
+  if(activeViewMode() === "selected") byId("markSel").value = TEMPLATES[qSel.value].mark;
+  renderQuestion();
+}
+function generationDisabled(){ return !!STATE.assessmentStarted; }
+function regenerateCurrentVariant(){
+  if(generationDisabled()){
+    byId("resultPanel").innerHTML = `<p class="muted">Random generation is disabled because assessment mode has started.</p>`;
+    return;
+  }
+  const slotKey = byId("qSel").value;
+  if(!slotKey) return;
+  generateSlot(slotKey);
+  renderQuestion();
+}
+function regenerateAll(){
+  if(generationDisabled()){
+    byId("resultPanel").innerHTML = `<p class="muted">Regenerate all is disabled because assessment mode has started.</p>`;
+    return;
+  }
+  initGeneratedAll(true);
+  latestSelectedQuizProfile = currentQuizProfile();
+  latestSelectedQuizKeys = buildSelectedQuizSelection(latestSelectedQuizProfile);
+  renderSelectors();
+  renderQuestion();
+  byId("resultPanel").innerHTML = `<p><span class="result-strong">All generated variants refreshed.</span></p><p class="muted">Practice and assessment scores for the old variants have been cleared.</p>`;
+}
+function featureCounts(keys){
+  const counts = {};
+  keys.forEach(k => {
+    const f = TEMPLATES[k].features || {};
+    Object.keys(f).forEach(name => counts[name] = (counts[name] || 0) + Number(!!f[name]));
+  });
+  return counts;
+}
+const QUIZ_PROFILES = {
+  easy:{label:"Easy Foundation", description:"ordinary add/subtract, simple position-to-term and simple diagrams"},
+  standard:{label:"Standard Foundation", description:"ordinary generation with limited recurrence/suffix notation"},
+  upper:{label:"Upper Foundation", description:"includes simple recurrence/suffix notation alongside ordinary A35 generation"},
+  mixed:{label:"Mixed A35 coverage", description:"broad A35 coverage across term-to-term, position-to-term, diagrams and recurrence"}
+};
+function currentQuizProfile(){
+  if(STATE.assessmentStarted && STATE.lockedQuizProfile) return STATE.lockedQuizProfile;
+  return byId("profileSel") ? byId("profileSel").value : latestSelectedQuizProfile || "standard";
+}
+function profileLabel(profile){ return (QUIZ_PROFILES[profile] || QUIZ_PROFILES.standard).label; }
+function selectedQuizAllowed(slotKey, profile){
+  const f = TEMPLATES[slotKey].features || {};
+  if(profile === "easy") return (f.recursive || 0) === 0;
+  return true;
+}
+function selectedQuizValid(keys, profile=currentQuizProfile()){
+  const c = featureCounts(keys);
+  if(keys.length !== 10) return false;
+  if(!keys.every(k => selectedQuizAllowed(k, profile))) return false;
+  if(profile === "easy"){
+    return (c.addSubtract||0) >= 3 && (c.termToTerm||0) >= 4 && (c.positionToTerm||0) >= 2 &&
+      (c.diagram||0) >= 1 && (c.diagram||0) <= 4 && (c.recursive||0) === 0 && (c.suffix||0) <= 1;
+  }
+  if(profile === "standard"){
+    return (c.addSubtract||0) >= 2 && (c.termToTerm||0) >= 3 && (c.positionToTerm||0) >= 2 &&
+      (c.diagram||0) >= 1 && (c.diagram||0) <= 3 && (c.recursive||0) <= 2 && (c.suffix||0) <= 2;
+  }
+  if(profile === "upper"){
+    return (c.addSubtract||0) >= 1 && (c.termToTerm||0) >= 3 && (c.positionToTerm||0) >= 2 &&
+      (c.diagram||0) >= 1 && (c.diagram||0) <= 3 && (c.recursive||0) >= 1 && (c.recursive||0) <= 3 && (c.suffix||0) >= 2;
+  }
+  return (c.addSubtract||0) >= 2 && (c.termToTerm||0) >= 3 && (c.positionToTerm||0) >= 2 &&
+    (c.diagram||0) >= 1 && (c.diagram||0) <= 3 && (c.recursive||0) >= 1 && (c.recursive||0) <= 3 && (c.suffix||0) >= 2;
+}
+function fallbackSelectedQuiz(profile){
+  if(profile === "easy") return ["1M1","1M2","1M3","1M4","1M6","2M1","2M4","2M5","3M1","5M4"];
+  if(profile === "standard") return ["1M1","1M3","2M1","2M4","2M6","3M1","3M3","4M1","4M4","5M4"];
+  if(profile === "upper") return ["1M3","1M4","2M1","2M2","2M3","3M1","3M4","4M2","4M4","5M3"];
+  return ["1M1","1M3","2M3","2M4","3M1","3M2","3M4","4M4","5M2","5M3"];
+}
+function buildSelectedQuizSelection(profile=currentQuizProfile()){
+  selectedQuizFallbackUsed = false;
+  const all = allSlotKeys().filter(k => selectedQuizAllowed(k, profile));
+  for(let tries=0; tries<4000; tries++){
+    const keys = shuffle(all).slice(0,10);
+    if(selectedQuizValid(keys, profile)) return keys;
+  }
+  selectedQuizFallbackUsed = true;
+  const fallback = fallbackSelectedQuiz(profile);
+  if(!selectedQuizValid(fallback, profile)) throw new Error("Selected quiz fallback is invalid for profile " + profile);
+  return fallback;
+}
+function selectedQuizSummary(keys){
+  const c = featureCounts(keys);
+  return `add/subtract ${c.addSubtract||0}, term-to-term ${c.termToTerm||0}, position-to-term ${c.positionToTerm||0}, diagrams ${c.diagram||0}, recurrence ${c.recursive||0}, suffix notation ${c.suffix||0}`;
+}
+function generateSelectedQuiz(){
+  if(generationDisabled()){
+    byId("resultPanel").innerHTML = `<p class="muted">Generate selected quiz is disabled because assessment mode has started.</p>`;
+    return;
+  }
+  latestSelectedQuizProfile = currentQuizProfile();
+  latestSelectedQuizKeys = buildSelectedQuizSelection(latestSelectedQuizProfile);
+  byId("viewSel").value = "selected";
+  renderSelectors();
+  if(latestSelectedQuizKeys.length) byId("qSel").value = latestSelectedQuizKeys[0];
+  renderQuestion();
+  updateGenerationControls();
+  byId("resultPanel").innerHTML = `<p><span class="result-strong">Selected quiz generated: ${escapeHtml(profileLabel(latestSelectedQuizProfile))}.</span></p><p class="muted">Coverage: ${escapeHtml(selectedQuizSummary(latestSelectedQuizKeys))}.</p>${selectedQuizFallbackUsed ? `<p class="muted">Warning: fallback selected-quiz pattern was used after capped random selection failed.</p>` : ""}`;
+}
+function updateCounter(){
+  const modeText = currentMode() === "assessment" ? "Assessment" : "Practice";
+  if(activeViewMode() === "selected"){
+    const list = activeSelectedKeys();
+    const idx = list.indexOf(byId("qSel").value) + 1;
+    const profileText = profileLabel(latestSelectedQuizProfile || currentQuizProfile());
+    byId("counter").textContent = `Selected quiz: ${profileText} • Question ${Math.max(idx,1)} of ${Math.max(list.length,1)} • ${modeText} score ${totalScore()} / ${totalAvailable()}`;
+    return;
+  }
+  const mark = byId("markSel").value;
+  const list = slotKeysForMark(mark);
+  const idx = list.indexOf(byId("qSel").value) + 1;
+  byId("counter").textContent = `Full bank • Question ${Math.max(idx,1)} of ${Math.max(list.length,1)} in the ${mark}-mark section • ${modeText} score ${totalScore()} / ${totalAvailable()}`;
+}
+function updateGenerationControls(){
+  const disabled = generationDisabled();
+  ["randomBtn","regenAllBtn","selectedQuizBtn"].forEach(id => { const el = byId(id); if(el) el.disabled = disabled; });
+  if(byId("viewSel")) byId("viewSel").disabled = disabled;
+  if(byId("profileSel")) byId("profileSel").disabled = disabled;
+  if(byId("markSel")) byId("markSel").disabled = activeViewMode() === "selected";
+}
+function startAssessmentIfNeeded(){
+  if(!STATE.assessmentStarted){
+    STATE.assessmentStarted = true;
+    STATE.lockedViewMode = byId("viewSel").value;
+    STATE.lockedSelectedQuizKeys = latestSelectedQuizKeys.slice();
+    STATE.lockedQuizProfile = currentQuizProfile();
+    byId("resultPanel").innerHTML = `<p><span class="result-strong">Assessment mode started.</span></p><p class="muted">All generated variants, the current view, selected quiz and quiz profile are now frozen. Random generation, Regenerate all and Generate selected quiz are disabled until reload.</p>`;
+  }
+  updateGenerationControls();
+}
+function init(){
+  byId("title").textContent = META.title;
+  byId("subtitle").textContent = META.subtitle;
+  initGeneratedAll(false);
+  latestSelectedQuizProfile = currentQuizProfile();
+  latestSelectedQuizKeys = buildSelectedQuizSelection(latestSelectedQuizProfile);
+  renderNotes();
+  renderSelectors();
+  renderQuestion();
+  updateGenerationControls();
+  byId("markSel").addEventListener("change", () => { renderSelectors(); renderQuestion(); updateGenerationControls(); });
+  byId("qSel").addEventListener("change", renderQuestion);
+  byId("viewSel").addEventListener("change", () => { renderSelectors(); renderQuestion(); updateGenerationControls(); });
+  byId("profileSel").addEventListener("change", () => {
+    if(!generationDisabled()) byId("resultPanel").innerHTML = `<p class="muted">Quiz profile changed to ${escapeHtml(profileLabel(byId("profileSel").value))}. Use Generate selected quiz to create a new selected quiz with this profile.</p>`;
+  });
+  byId("modeSel").addEventListener("change", () => {
+    STATE.mode = byId("modeSel").value;
+    if(STATE.mode === "assessment") startAssessmentIfNeeded();
+    renderQuestion();
+  });
+  byId("prevBtn").addEventListener("click", () => stepQuestion(-1));
+  byId("nextBtn").addEventListener("click", () => stepQuestion(1));
+  byId("randomBtn").addEventListener("click", regenerateCurrentVariant);
+  byId("regenAllBtn").addEventListener("click", regenerateAll);
+  byId("selectedQuizBtn").addEventListener("click", generateSelectedQuiz);
+  byId("clearAnswersBtn").addEventListener("click", clearCurrent);
+  byId("checkBtn").addEventListener("click", markCurrent);
+  byId("revealBtn").addEventListener("click", revealCurrent);
+}
+window.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>
